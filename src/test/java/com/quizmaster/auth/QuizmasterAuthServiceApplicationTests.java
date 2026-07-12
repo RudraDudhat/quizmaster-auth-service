@@ -1,0 +1,13 @@
+package com.quizmaster.auth;
+
+import org.junit.jupiter.api.Test;
+import org.springframework.boot.test.context.SpringBootTest;
+
+@SpringBootTest
+class QuizmasterAuthServiceApplicationTests {
+
+	@Test
+	void contextLoads() {
+	}
+
+}
