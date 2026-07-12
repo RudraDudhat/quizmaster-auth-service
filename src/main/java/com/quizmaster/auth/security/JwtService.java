@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import javax.crypto.SecretKey;
 import java.util.Date;
 import java.util.Map;
+import java.util.UUID;
 
 @Service
 public class JwtService {
@@ -50,6 +51,11 @@ public class JwtService {
      */
     public String generateRefreshTokenString() {
         return Jwts.builder()
+                // jti: a random per-token id so two refresh tokens minted in the
+                // same second are never byte-identical (they were before — subject
+                // is constant and iat/exp are second-granularity — which collided
+                // on the unique token_hash and 500'd concurrent logins/registers).
+                .id(UUID.randomUUID().toString())
                 .subject("refresh")
                 .issuedAt(new Date())
                 .expiration(new Date(System.currentTimeMillis() + refreshExpirationMs))
