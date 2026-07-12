@@ -50,6 +50,10 @@ public class SecurityConfig {
                         .permitAll()
                         // OAuth2 endpoints
                         .requestMatchers("/oauth2/**", "/login/oauth2/**").permitAll()
+                        // INTERNAL service-to-service API: not routed by the
+                        // gateway, reachable only on the internal network.
+                        // See InternalGroupController.
+                        .requestMatchers("/api/internal/**").permitAll()
                         // Liveness/readiness probes — kept public so load balancers
                         // and uptime monitors can hit them without credentials. The
                         // rest of /actuator/** still requires authentication.
