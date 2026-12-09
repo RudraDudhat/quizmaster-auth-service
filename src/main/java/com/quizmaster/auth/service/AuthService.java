@@ -63,6 +63,9 @@ public class AuthService {
                 .isEmailVerified(false)
                 .xpPoints(0)
                 .streakDays(0)
+                // Registering returns tokens, so the student is signed in from
+                // this moment: count it as their first login.
+                .lastLoginAt(Instant.now())
                 .build();
 
         user = userRepository.save(user);

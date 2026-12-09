@@ -10,6 +10,7 @@ import com.quizmaster.auth.entity.StudentGroup;
 import com.quizmaster.auth.entity.StudentGroupMember;
 import com.quizmaster.auth.entity.User;
 import com.quizmaster.auth.enums.UserRole;
+import com.quizmaster.auth.exception.BadRequestException;
 import com.quizmaster.auth.exception.ResourceNotFoundException;
 import com.quizmaster.auth.mapper.StudentGroupMapper;
 import com.quizmaster.auth.repository.StudentGroupMemberRepository;
@@ -49,8 +50,14 @@ public class StudentGroupService {
         User admin = userRepository.findByEmail(adminEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("Admin user not found"));
 
+        // Two groups with the same name cannot be told apart when assigning quizzes.
+        String name = request.getName() == null ? "" : request.getName().trim();
+        if (studentGroupRepository.existsByNameIgnoreCaseAndDeletedAtIsNull(name)) {
+            throw new BadRequestException("A group named \"" + name + "\" already exists");
+        }
+
         StudentGroup group = StudentGroup.builder()
-                .name(request.getName())
+                .name(name)
                 .description(request.getDescription())
                 .createdBy(admin)
                 .build();
@@ -80,7 +87,11 @@ public class StudentGroupService {
         StudentGroup group = findGroupOrThrow(groupUuid);
 
         if (request.getName() != null) {
-            group.setName(request.getName());
+            String name = request.getName().trim();
+            if (studentGroupRepository.existsByNameIgnoreCaseAndDeletedAtIsNullAndUuidNot(name, group.getUuid())) {
+                throw new BadRequestException("A group named \"" + name + "\" already exists");
+            }
+            group.setName(name);
         }
         if (request.getDescription() != null) {
             group.setDescription(request.getDescription());
@@ -205,9 +216,7 @@ public class StudentGroupService {
         User student = userRepository.findByEmail(studentEmail)
                 .orElseThrow(() -> new ResourceNotFoundException("User not found"));
 
-        return memberRepository.findByUserId(student.getId()).stream()
-                .map(StudentGroupMember::getGroup)
-                .filter(g -> g.getDeletedAt() == null)
+        return memberRepository.findGroupsByUserId(student.getId()).stream()
                 .map(group -> groupMapper.toResponse(group, memberRepository.countByGroupId(group.getId())))
                 .collect(Collectors.toList());
     }

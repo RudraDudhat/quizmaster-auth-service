@@ -6,7 +6,6 @@ import com.quizmaster.auth.dto.AdminStudentListResponse;
 import com.quizmaster.auth.dto.GroupResponse;
 import com.quizmaster.auth.dto.StudentStatsResponse;
 import com.quizmaster.auth.dto.UpdateStudentStatusRequest;
-import com.quizmaster.auth.entity.StudentGroupMember;
 import com.quizmaster.auth.entity.User;
 import com.quizmaster.auth.enums.UserRole;
 import com.quizmaster.auth.exception.BadRequestException;
@@ -79,9 +78,7 @@ public class AdminStudentService {
 
         StudentStatsResponse stats = fetchStats(user.getId());
 
-        List<GroupResponse> groups = memberRepository.findByUserId(user.getId()).stream()
-                .map(StudentGroupMember::getGroup)
-                .filter(g -> g.getDeletedAt() == null)
+        List<GroupResponse> groups = memberRepository.findGroupsByUserId(user.getId()).stream()
                 .map(g -> groupMapper.toResponse(g, memberRepository.countByGroupId(g.getId())))
                 .collect(Collectors.toList());
 

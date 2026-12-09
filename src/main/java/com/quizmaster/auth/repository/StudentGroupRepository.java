@@ -20,4 +20,10 @@ public interface StudentGroupRepository extends JpaRepository<StudentGroup, Long
     Page<StudentGroup> findByDeletedAtIsNull(Pageable pageable);
 
     List<StudentGroup> findByUuidInAndDeletedAtIsNull(Collection<String> uuids);
+
+    /** Is there a live group with this name (any letter case)? */
+    boolean existsByNameIgnoreCaseAndDeletedAtIsNull(String name);
+
+    /** Same check, ignoring the group being renamed. */
+    boolean existsByNameIgnoreCaseAndDeletedAtIsNullAndUuidNot(String name, String uuid);
 }
