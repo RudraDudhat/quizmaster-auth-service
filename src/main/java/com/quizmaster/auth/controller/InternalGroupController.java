@@ -2,6 +2,7 @@ package com.quizmaster.auth.controller;
 
 import com.quizmaster.auth.dto.GroupSummaryResponse;
 import com.quizmaster.auth.repository.StudentGroupMemberRepository;
+import com.quizmaster.auth.repository.UserRepository;
 import com.quizmaster.auth.repository.StudentGroupRepository;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
@@ -29,6 +30,23 @@ public class InternalGroupController {
 
     private final StudentGroupMemberRepository studentGroupMemberRepository;
     private final StudentGroupRepository studentGroupRepository;
+    private final UserRepository userRepository;
+
+    /** Public profile of a user, for showing names next to results (leaderboard). */
+    public record UserSummary(Long id, String uuid, String fullName, String displayName, String profilePictureUrl) {}
+
+    /** Batch name lookup by user id — used by attempt-service for leaderboards. */
+    @GetMapping("/users")
+    public ResponseEntity<List<UserSummary>> getUsersByIds(@RequestParam("ids") List<Long> ids) {
+        if (ids == null || ids.isEmpty()) {
+            return ResponseEntity.ok(List.of());
+        }
+        List<UserSummary> users = userRepository.findAllById(ids).stream()
+                .map(u -> new UserSummary(u.getId(), u.getUuid() != null ? u.getUuid().toString() : null,
+                        u.getFullName(), u.getDisplayName(), u.getProfilePictureUrl()))
+                .collect(Collectors.toList());
+        return ResponseEntity.ok(users);
+    }
 
     /** Groups a user belongs to — used by quiz-service's student catalog. */
     @GetMapping("/users/{userId}/groups")
